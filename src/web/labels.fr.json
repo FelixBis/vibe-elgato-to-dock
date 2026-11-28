@@ -1,0 +1,34 @@
+{
+	"locomotion": { "on_foot": "À pied", "eva": "EVA", "seated": "Assis", "unknown": "—" },
+	"crewRole": { "pilot": "Pilote", "gunner": "Tireur", "crew": "Équipage", "none": "—" },
+	"masterMode": { "nav": "NAV", "scm": "SCM", "stealth": "Furtif" },
+	"instruments": {
+		"shields": "Boucliers",
+		"hull": "Coque",
+		"decoys": "Leurres",
+		"noise": "Brouilleurs",
+		"weapons_ready": "Armes prêtes",
+		"weapon_group": "Groupe d'armes",
+		"gimbals": "Cardans",
+		"hydrogen": "Hydrogène",
+		"quantum": "Quantum",
+		"speed": "Vitesse",
+		"radar_altitude": "Altitude radar",
+		"heading": "Cap",
+		"vertical_speed": "Vitesse verticale",
+		"g_force": "Accélération",
+		"boost": "Boost"
+	},
+	"annunciators": {
+		"pwr": "Puissance",
+		"wpn": "Armes",
+		"thr": "Propulseurs",
+		"shld": "Boucliers",
+		"cool": "Refroidissement",
+		"qdrv": "Quantum",
+		"radr": "Radar",
+		"prox": "Proximité",
+		"hit": "Impact",
+		"misl": "Missile"
+	}
+}

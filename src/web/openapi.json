@@ -1,0 +1,2196 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "SC Telemetry Deck API",
+		"version": "1.3.0",
+		"description": "Local API to read Star Citizen's state and trigger game actions through SC Telemetry Deck. Requires the token shown by the app (Authorization: Bearer …). Dangerous actions (self destruct, eject, opening doors…) are always refused. — FR : API locale pour lire l'état de Star Citizen et déclencher des actions du jeu via SC Telemetry Deck. Demande le jeton affiché par l'appli (Authorization: Bearer …). Les actions dangereuses (autodestruction, éjection, ouverture des portes…) sont toujours refusées.",
+		"license": {
+			"name": "Unofficial community project — projet communautaire non officiel"
+		}
+	},
+	"servers": [
+		{
+			"url": "http://127.0.0.1:8743",
+			"description": "This PC — ce PC"
+		}
+	],
+	"security": [
+		{
+			"bearerAuth": []
+		}
+	],
+	"paths": {
+		"/api/v1/status": {
+			"get": {
+				"operationId": "getStatus",
+				"tags": [
+					"General"
+				],
+				"summary": "App and game status — état de l'appli et du jeu",
+				"description": "Whether telemetry is being received and whether the character has spawned. — FR : indique si la télémétrie est reçue et si le personnage est apparu.",
+				"responses": {
+					"200": {
+						"description": "Status — état",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Status"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/openapi.json": {
+			"get": {
+				"operationId": "getOpenApi",
+				"tags": [
+					"General"
+				],
+				"summary": "This contract — ce contrat",
+				"description": "OpenAPI description of this API, readable without token. — FR : description OpenAPI de cette API, lisible sans jeton.",
+				"security": [],
+				"responses": {
+					"200": {
+						"description": "OpenAPI document — document OpenAPI",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/actions": {
+			"get": {
+				"operationId": "listActions",
+				"tags": [
+					"Actions"
+				],
+				"summary": "Triggerable actions — actions déclenchables",
+				"description": "Actions the game accepts, grouped by category, with labels. Comes from the running game, or from the embedded snapshot when the game is closed (live: false). Dangerous actions are never listed. — FR : actions acceptées par le jeu, groupées par catégorie, avec libellés. Liste du jeu en marche, ou instantané embarqué quand le jeu est fermé (live: false). Les actions dangereuses ne sont jamais listées.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Action list — liste des actions",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ActionList"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/actions/{name}/trigger": {
+			"post": {
+				"operationId": "triggerAction",
+				"tags": [
+					"Actions"
+				],
+				"summary": "Trigger an action — déclencher une action",
+				"description": "Triggers a game action by name (e.g. emote_wave, v_lights_on). Dangerous actions are refused with 403. 502 when the game refuses or cannot be reached. — FR : déclenche une action du jeu par son nom (ex. emote_wave, v_lights_on). Les actions dangereuses sont refusées (403). 502 si le jeu refuse ou est injoignable.",
+				"parameters": [
+					{
+						"name": "name",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Action name — nom de l'action"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Triggered — déclenchée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TriggerOk"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"403": {
+						"description": "Dangerous action refused — action dangereuse refusée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Game refused or unreachable — refus du jeu ou jeu injoignable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TriggerFailure"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/vitals": {
+			"get": {
+				"operationId": "listVitals",
+				"tags": [
+					"Character"
+				],
+				"summary": "Character vitals — constantes du perso",
+				"description": "The 13 character vitals as shown by the Actor Display key. available: false when the game is closed or the character has not spawned. — FR : les 13 constantes du perso telles qu'affichées par la touche Actor Display. available: false si le jeu est fermé ou le perso pas apparu.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Vitals — constantes",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Vital"
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/vitals/{id}": {
+			"get": {
+				"operationId": "getVital",
+				"tags": [
+					"Character"
+				],
+				"summary": "One vital — une constante",
+				"description": "One character vital by id. — FR : une constante du perso par son identifiant.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"$ref": "#/components/schemas/VitalId"
+						}
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Vital — constante",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Vital"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Unknown id — identifiant inconnu",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/telemetry/{section}": {
+			"get": {
+				"operationId": "getTelemetrySection",
+				"tags": [
+					"Telemetry"
+				],
+				"summary": "Raw telemetry section — section brute du flux",
+				"description": "Last raw section of the game's telemetry stream (actor, vehicle, weapons…) as decoded with the game schema, if received in the last 3 s. For advanced uses; the structure follows the game and may change with patches. — FR : dernière section brute du flux de télémétrie (actor, vehicle, weapons…) telle que décodée avec le schéma du jeu, si reçue dans les 3 dernières secondes. Pour usages avancés ; la structure suit le jeu et peut changer à chaque patch.",
+				"parameters": [
+					{
+						"name": "section",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "actor, vehicle, weapons, events, force_feedback, turret"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Section",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "No recent data — pas de données récentes",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/ship/functions": {
+			"get": {
+				"operationId": "listShipFunctions",
+				"tags": [
+					"Ship"
+				],
+				"summary": "Ship functions and their state — fonctions vaisseau et leur état",
+				"description": "The 17 ship functions of the Ship Toggle key with their live state. unknown: no ship data (game closed, character not seated); unavailable: the ship lacks the function. — FR : les 17 fonctions vaisseau de la touche Ship Toggle avec leur état réel. unknown : pas de données vaisseau (jeu fermé, perso pas assis) ; unavailable : le vaisseau n'a pas la fonction.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Functions — fonctions",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/ShipFunctionState"
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/ship/functions/{id}": {
+			"get": {
+				"operationId": "getShipFunction",
+				"tags": [
+					"Ship"
+				],
+				"summary": "One ship function — une fonction vaisseau",
+				"description": "State of one ship function. — FR : état d'une fonction vaisseau.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"$ref": "#/components/schemas/ShipFunctionId"
+						}
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Function — fonction",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ShipFunctionState"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Unknown id — identifiant inconnu",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/ship/functions/{id}/press": {
+			"post": {
+				"operationId": "pressShipFunction",
+				"tags": [
+					"Ship"
+				],
+				"summary": "Press a ship function — appuyer sur une fonction vaisseau",
+				"description": "Same rules as the Ship Toggle key: toggle sends the command opposite to the state read; on / off do nothing if already in that state (noop). Main power and doors always act as on (turning off, opening and unlocking are excluded). 409 when the ship lacks the function or no safe command exists. — FR : mêmes règles que la touche Ship Toggle : toggle envoie la commande opposée à l'état lu ; on / off ne font rien si l'état est déjà atteint (noop). Puissance générale et portes agissent toujours comme on (couper, ouvrir et déverrouiller sont exclus). 409 si le vaisseau n'a pas la fonction ou si aucune commande sûre n'existe.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"$ref": "#/components/schemas/ShipFunctionId"
+						}
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Language of the refusal reason — FR : langue de la raison de refus"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"mode": {
+										"enum": [
+											"toggle",
+											"on",
+											"off"
+										],
+										"default": "toggle"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Sent or nothing to do — envoyée ou rien à faire",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PressDone"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid mode — mode invalide",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Unknown id — identifiant inconnu",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Refused — refusée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PressRefused"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Game refused or unreachable — refus du jeu ou jeu injoignable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PressFailed"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/morse": {
+			"post": {
+				"operationId": "startMorse",
+				"tags": [
+					"Morse"
+				],
+				"summary": "Flash the flashlight in Morse — torche en morse",
+				"description": "Starts a Morse code emission with the flashlight (A–Z, 0–9, spaces; accents removed). Same limits as the Morse Code key. The flashlight must be off at start (the game does not expose its state). — FR : lance une émission morse avec la torche (A–Z, 0–9, espaces ; accents retirés). Mêmes limites que la touche Morse Code. La torche doit être éteinte au départ (le jeu n'expose pas son état).",
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/MorseRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Started — lancée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MorseSettings"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"409": {
+						"description": "Already playing — émission déjà en cours",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Nothing to send — rien à émettre",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "stopMorse",
+				"tags": [
+					"Morse"
+				],
+				"summary": "Stop the Morse emission — arrêter l'émission",
+				"description": "Stops the emission and restores the flashlight. — FR : arrête l'émission et remet la torche dans son état de départ.",
+				"responses": {
+					"204": {
+						"description": "Stopped — arrêtée"
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Nothing playing — aucune émission",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/layout": {
+			"get": {
+				"operationId": "getLayout",
+				"tags": [
+					"Layout"
+				],
+				"summary": "Button grid of the page — grille de boutons de la page",
+				"description": "Tiles of the web page with their current image (same drawings as the Stream Deck keys). Tile settings use the same names and values as the plugin's actions. — FR : tuiles de la page web avec leur image actuelle (mêmes dessins que les touches Stream Deck). Les réglages des tuiles reprennent les noms et valeurs des actions du plugin.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Grid — grille",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Layout"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/layout/tiles/{index}/press": {
+			"post": {
+				"operationId": "pressTile",
+				"tags": [
+					"Layout"
+				],
+				"summary": "Press a tile — appuyer sur une tuile",
+				"description": "Same rules as the matching Stream Deck key; dangerous actions are never sent (alert). — FR : mêmes règles que la touche Stream Deck correspondante ; les actions dangereuses ne sont jamais envoyées (alert).",
+				"parameters": [
+					{
+						"name": "index",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"minimum": 0
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Feedback — retour",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TileFeedback"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "No tile at this index — pas de tuile à cet index",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/views": {
+			"get": {
+				"operationId": "listViews",
+				"tags": [
+					"View"
+				],
+				"summary": "List “My view” views — lister les vues « Ma vue »",
+				"description": "Every custom view (one tab each, in creation order): a name and named sections (half or full width) holding items (size 1 or 2) rendered by the page from the state event. Until something is saved, a single view “main” whose name and section titles follow the requested language. — FR : toutes les vues personnalisées (un onglet chacune, dans l’ordre de création) : un nom et des sections nommées (demi ou pleine largeur) contenant des cases (taille 1 ou 2), rendues par la page à partir de l’événement state. Tant que rien n’est enregistré, une seule vue « main » dont le nom et les titres suivent la langue demandée.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Language of the default names and section titles — FR : langue des noms et titres par défaut"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The views — les vues",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ViewList"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			},
+			"post": {
+				"operationId": "createView",
+				"tags": [
+					"View"
+				],
+				"summary": "Create a view — créer une vue",
+				"description": "Adds a view (empty when sections is omitted) with an id chosen by the app, saves it in view.json next to settings.json and sends the views to every connected page (views event). Name trimmed to 24 characters, empty → “View” / « Vue ». 10 views at most (409 too_many_views). — FR : ajoute une vue (vide si sections est absent) avec un identifiant choisi par l’appli, l’enregistre dans view.json à côté de settings.json et envoie les vues à toutes les pages connectées (événement views). Nom coupé à 24 caractères, vide → « Vue » / “View”. 10 vues au plus (409 too_many_views).",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Language of the default names and section titles — FR : langue des noms et titres par défaut"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ViewInput"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Created view — vue créée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/NamedView"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid view — vue invalide",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"409": {
+						"description": "Already 10 views — déjà 10 vues",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/views/{id}": {
+			"put": {
+				"operationId": "saveView",
+				"tags": [
+					"View"
+				],
+				"summary": "Save a view — enregistrer une vue",
+				"description": "Replaces the name and sections of this view only (other views are untouched, so two screens can edit two views at once) and sends the views to every connected page. Titles trimmed to 40 characters, an empty title becomes “Section”. 400 invalid_view if anything is invalid (unknown kind or ref, duplicate ids, limits, dangerous action): nothing is saved. 404 unknown_view if the view was deleted. — FR : remplace le nom et les sections de cette vue seulement (les autres ne bougent pas : deux écrans peuvent modifier deux vues en même temps) et envoie les vues à toutes les pages connectées. Titres coupés à 40 caractères, titre vide → « Section ». 400 invalid_view si quoi que ce soit est invalide (type ou ref inconnus, identifiants en double, limites, action dangereuse) : rien n’est enregistré. 404 unknown_view si la vue a été supprimée.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,32}$"
+						},
+						"description": "View id — FR : identifiant de la vue"
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Language of the default names and section titles — FR : langue des noms et titres par défaut"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ViewInput"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Saved view — vue enregistrée",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/NamedView"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid view — vue invalide",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Unknown view — vue inconnue",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteView",
+				"tags": [
+					"View"
+				],
+				"summary": "Delete a view — supprimer une vue",
+				"description": "Deletes the view and sends the views to every connected page. The last view cannot be deleted (409 last_view). — FR : supprime la vue et envoie les vues à toutes les pages connectées. La dernière vue ne peut pas être supprimée (409 last_view).",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,32}$"
+						},
+						"description": "View id — FR : identifiant de la vue"
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Language of the default names and section titles — FR : langue des noms et titres par défaut"
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "Deleted — supprimée"
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"404": {
+						"description": "Unknown view — vue inconnue",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Last view — dernière vue",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/lan": {
+			"get": {
+				"operationId": "getLan",
+				"tags": [
+					"LAN"
+				],
+				"summary": "Tablet / phone access — accès tablette / téléphone",
+				"description": "Local network access: whether it is on, the full link for a tablet or phone (with the token; the page masks it until asked), the network card used (by name, never by address) and the number of connected devices (never their addresses). If the chosen card’s address changed, the app listens again on the new one. — FR : accès par le réseau local : activé ou non, le lien complet pour une tablette ou un téléphone (avec le jeton ; la page le masque tant qu’on ne demande pas à le voir), la carte réseau utilisée (par son nom, jamais par son adresse) et le nombre d’appareils connectés (jamais leurs adresses). Si l’adresse de la carte a changé, l’appli écoute de nouveau sur la nouvelle. Only from the PC running the app (127.0.0.1 / ::1): any other device gets 403 pc_only. — FR : seulement depuis le PC où tourne l’appli (127.0.0.1 / ::1) : tout autre appareil reçoit 403 pc_only.",
+				"responses": {
+					"200": {
+						"description": "Access state — état de l’accès",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LanState"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"403": {
+						"description": "Not called from the PC itself — pas appelé depuis le PC lui-même (pc_only)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"operationId": "setLan",
+				"tags": [
+					"LAN"
+				],
+				"summary": "Turn tablet / phone access on or off — activer ou couper l’accès tablette / téléphone",
+				"description": "enabled: listen on the local network too (127.0.0.1 + the chosen card). all: advanced option, listen on ALL interfaces (0.0.0.0) — also VPNs, virtual machines and any network the PC joins, public Wi-Fi included. network: card to use when there are several. Saved in settings.json. 500 listen_failed if the port cannot be opened: access is turned off again. — FR : enabled : écouter aussi sur le réseau local (127.0.0.1 + la carte choisie). all : option avancée, écouter sur TOUTES les interfaces (0.0.0.0) — aussi les VPN, les machines virtuelles et tout réseau auquel le PC se connecte, Wi-Fi public compris. network : carte à utiliser quand il y en a plusieurs. Enregistré dans settings.json. 500 listen_failed si le port ne peut pas être ouvert : l’accès est de nouveau coupé. Only from the PC running the app (127.0.0.1 / ::1): any other device gets 403 pc_only. — FR : seulement depuis le PC où tourne l’appli (127.0.0.1 / ::1) : tout autre appareil reçoit 403 pc_only.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/LanChange"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "New state — nouvel état",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LanState"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid body — corps invalide (invalid_lan)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"403": {
+						"description": "Not called from the PC itself — pas appelé depuis le PC lui-même (pc_only)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Port could not be opened — port impossible à ouvrir (listen_failed)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/lan/token": {
+			"post": {
+				"operationId": "newToken",
+				"tags": [
+					"LAN"
+				],
+				"summary": "New access token — nouveau jeton d’accès",
+				"description": "Replaces the access token (saved in settings.json) and closes every open event stream: every device must scan the new link; the PC page keeps working with the returned token. — FR : remplace le jeton d’accès (enregistré dans settings.json) et ferme tous les flux d’événements ouverts : chaque appareil doit scanner le nouveau lien ; la page du PC continue avec le jeton renvoyé. Only from the PC running the app (127.0.0.1 / ::1): any other device gets 403 pc_only. — FR : seulement depuis le PC où tourne l’appli (127.0.0.1 / ::1) : tout autre appareil reçoit 403 pc_only.",
+				"responses": {
+					"200": {
+						"description": "New token — nouveau jeton",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": [
+										"token"
+									],
+									"additionalProperties": false,
+									"properties": {
+										"token": {
+											"type": "string",
+											"minLength": 32
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"403": {
+						"description": "Not called from the PC itself — pas appelé depuis le PC lui-même (pc_only)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/lan/qr": {
+			"get": {
+				"operationId": "getLanQr",
+				"tags": [
+					"LAN"
+				],
+				"summary": "QR code of the tablet link — QR code du lien tablette",
+				"description": "SVG QR code (error correction M) of the local network link, opening the given view (?view=<id>; an invalid id is ignored). 409 lan_disabled if access is off, 404 no_network if no local network card was found. — FR : QR code SVG (correction d’erreur M) du lien réseau local, qui ouvre la vue indiquée (?view=<id> ; un identifiant invalide est ignoré). 409 lan_disabled si l’accès est coupé, 404 no_network si aucune carte réseau locale n’a été trouvée. Only from the PC running the app (127.0.0.1 / ::1): any other device gets 403 pc_only. — FR : seulement depuis le PC où tourne l’appli (127.0.0.1 / ::1) : tout autre appareil reçoit 403 pc_only.",
+				"parameters": [
+					{
+						"name": "view",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "string"
+						},
+						"description": "View to open — FR : vue à ouvrir"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "QR code (SVG)",
+						"content": {
+							"image/svg+xml": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					},
+					"403": {
+						"description": "Not called from the PC itself — pas appelé depuis le PC lui-même (pc_only)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "No local network — aucun réseau local (no_network)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Access is off — accès coupé (lan_disabled)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/events": {
+			"get": {
+				"operationId": "streamEvents",
+				"tags": [
+					"Realtime"
+				],
+				"summary": "Real-time events (SSE) — événements temps réel (SSE)",
+				"description": "Server-Sent Events stream. Events: status (same object as /status, when it changes), tile {index, image} (only tiles whose image changed), state {vitals, ship, character, shipStatus} (at most 4 per second, only when changed), feedback {index, feedback, detail?} after a tile press, views (same object as GET /views) on connection and whenever a view is created, saved or deleted. A ': ping' comment every 15 s. Browsers' EventSource cannot send headers: pass the token as ?t=. — FR : flux Server-Sent Events. Événements : status (même objet que /status, quand il change), tile {index, image} (seulement les tuiles dont l'image change), state {vitals, ship, character, shipStatus} (au plus 4 par seconde, seulement si changé), feedback {index, feedback, detail?} après un appui de tuile, views (même objet que GET /views) à la connexion et à chaque création, enregistrement ou suppression d’une vue. Un commentaire « : ping » toutes les 15 s. EventSource ne peut pas envoyer d'en-tête : passer le jeton en ?t=.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language — FR : langue des libellés"
+					},
+					{
+						"name": "t",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Token (for EventSource) — FR : jeton (pour EventSource)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Event stream — flux d'événements",
+						"content": {
+							"text/event-stream": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/character": {
+			"get": {
+				"operationId": "getCharacter",
+				"tags": [
+					"Character"
+				],
+				"summary": "Character overview — vue d'ensemble du perso",
+				"description": "Position (on foot, EVA, seated), crew role, seat and the 13 vitals, as shown in the Character tab of the page. available: false when the game is closed or the character has not spawned. — FR : position (à pied, EVA, assis), rôle d'équipage, siège et les 13 constantes, comme dans l'onglet Personnage de la page. available: false si le jeu est fermé ou le perso pas apparu.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Character — personnage",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Character"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/v1/ship/status": {
+			"get": {
+				"operationId": "getShipStatus",
+				"tags": [
+					"Ship"
+				],
+				"summary": "Ship instruments and warning lights — instruments et voyants du vaisseau",
+				"description": "Ship name, landed, master mode, instruments (shields, hull, decoys and noise countermeasures — count, percent of the largest stock seen for this ship model —, weapons ready to fire, active weapon group, gimbals (display only), hydrogen, quantum fuel, speed, vertical speed, radar altitude, heading, G-force, boost reserve), the ship model (manufacturer, name, type) and the 10 warning lights, as shown in the Ship tab of the page. available: false outside a ship (character not seated) or when the game is closed; countermeasure and weapon instruments can still show while the ship section is late, as on the Stream Deck key. — FR : nom du vaisseau, posé, mode maître, instruments (boucliers, coque, leurres et brouilleurs — nombre, pourcentage du plus grand stock vu pour ce modèle de vaisseau —, armes prêtes à tirer, groupe d’armes actif, cardans (affichage seulement), hydrogène, quantum, vitesse, vitesse verticale, altitude radar, cap, G subis, réserve de boost), le modèle du vaisseau (constructeur, nom, type) et les 10 voyants, comme dans l'onglet Vaisseau de la page. available: false hors du vaisseau (perso pas assis) ou si le jeu est fermé ; les instruments de contre-mesures et d’armes peuvent rester affichés si la section vaisseau est en retard, comme sur la touche Stream Deck.",
+				"parameters": [
+					{
+						"name": "lang",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"enum": [
+								"fr",
+								"en"
+							]
+						},
+						"description": "Label language (default: Accept-Language) — FR : langue des libellés (par défaut : Accept-Language)"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Ship status — état du vaisseau",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ShipStatus"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthorized"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"securitySchemes": {
+			"bearerAuth": {
+				"type": "http",
+				"scheme": "bearer",
+				"description": "Token shown by the app (settings.json). — FR : jeton affiché par l'appli (settings.json)."
+			}
+		},
+		"responses": {
+			"Unauthorized": {
+				"description": "Missing or wrong token — jeton absent ou faux",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			}
+		},
+		"schemas": {
+			"Error": {
+				"type": "object",
+				"required": [
+					"error"
+				],
+				"properties": {
+					"error": {
+						"type": "string"
+					}
+				}
+			},
+			"Status": {
+				"type": "object",
+				"required": [
+					"app",
+					"version",
+					"telemetry",
+					"character",
+					"schema",
+					"actions"
+				],
+				"properties": {
+					"app": {
+						"const": "sc-telemetry-web"
+					},
+					"version": {
+						"type": "string"
+					},
+					"telemetry": {
+						"enum": [
+							"live",
+							"no_data"
+						],
+						"description": "live: frames received in the last 3 s — FR : images reçues dans les 3 dernières secondes"
+					},
+					"character": {
+						"enum": [
+							"spawned",
+							"unknown"
+						]
+					},
+					"schema": {
+						"type": "string",
+						"description": "Game version of the embedded schema — FR : version du jeu du schéma embarqué"
+					},
+					"actions": {
+						"enum": [
+							"available",
+							"unsupported",
+							"unknown"
+						],
+						"description": "Whether the running game accepts actions: available (5.0+), unsupported (e.g. 4.10: telemetry only — display works, actions do not), unknown (game unreachable). Checked every 30 s. — FR : le jeu en cours accepte-t-il les actions : available (5.0+), unsupported (ex. 4.10 : télémétrie seule — l'affichage marche, pas les actions), unknown (jeu injoignable). Vérifié toutes les 30 s."
+					}
+				}
+			},
+			"ActionList": {
+				"type": "object",
+				"required": [
+					"live",
+					"groups"
+				],
+				"properties": {
+					"live": {
+						"type": "boolean",
+						"description": "true: list from the running game; false: embedded snapshot — FR : true : liste du jeu ; false : instantané embarqué"
+					},
+					"groups": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"category",
+								"label",
+								"actions"
+							],
+							"properties": {
+								"category": {
+									"type": "string"
+								},
+								"label": {
+									"type": "string"
+								},
+								"actions": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"name",
+											"label",
+											"holdable"
+										],
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"label": {
+												"type": "string"
+											},
+											"holdable": {
+												"type": "boolean"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"TriggerOk": {
+				"type": "object",
+				"required": [
+					"ok"
+				],
+				"properties": {
+					"ok": {
+						"const": true
+					}
+				}
+			},
+			"TriggerFailure": {
+				"type": "object",
+				"required": [
+					"ok",
+					"reason"
+				],
+				"properties": {
+					"ok": {
+						"const": false
+					},
+					"reason": {
+						"type": "string",
+						"description": "Game status (TRIGGER_GAME_ACTION_STATUS_…) or gRPC code (UNAVAILABLE…) — FR : statut du jeu ou code gRPC"
+					},
+					"message": {
+						"type": "string"
+					}
+				}
+			},
+			"VitalId": {
+				"enum": [
+					"health",
+					"oxygen",
+					"hunger",
+					"thirst",
+					"body_temperature",
+					"external_temperature",
+					"heart_rate",
+					"gravity",
+					"pressure",
+					"radiation",
+					"intoxication",
+					"breathable",
+					"balance"
+				]
+			},
+			"Vital": {
+				"type": "object",
+				"required": [
+					"id",
+					"label",
+					"available",
+					"text",
+					"unit",
+					"level"
+				],
+				"properties": {
+					"id": {
+						"$ref": "#/components/schemas/VitalId"
+					},
+					"label": {
+						"type": "string"
+					},
+					"available": {
+						"type": "boolean"
+					},
+					"text": {
+						"type": "string",
+						"description": "Formatted value, \"—\" when unavailable — FR : valeur mise en forme, « — » si indisponible"
+					},
+					"unit": {
+						"type": "string"
+					},
+					"percent": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 100
+					},
+					"level": {
+						"enum": [
+							"ok",
+							"warn",
+							"bad",
+							"none"
+						]
+					}
+				}
+			},
+			"ShipFunctionId": {
+				"enum": [
+					"gear",
+					"lights",
+					"vtol",
+					"transform",
+					"decoupled",
+					"gsafe",
+					"proximity",
+					"esp",
+					"advanced_hud",
+					"night_vision",
+					"master_nav",
+					"power_engines",
+					"power_weapons",
+					"power_shields",
+					"power_main",
+					"doors_closed",
+					"doors_locked"
+				]
+			},
+			"ShipState": {
+				"enum": [
+					"on",
+					"off",
+					"moving-on",
+					"moving-off",
+					"unavailable",
+					"unknown"
+				]
+			},
+			"ShipFunctionState": {
+				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"label",
+					"state",
+					"word"
+				],
+				"properties": {
+					"id": {
+						"$ref": "#/components/schemas/ShipFunctionId"
+					},
+					"name": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string",
+						"description": "Short key label — FR : libellé court de touche"
+					},
+					"state": {
+						"$ref": "#/components/schemas/ShipState"
+					},
+					"word": {
+						"type": "string",
+						"description": "State word as shown on the key (SORTI, ON, NAV, …, —) — FR : mot d'état affiché sur la touche"
+					}
+				}
+			},
+			"PressDone": {
+				"oneOf": [
+					{
+						"type": "object",
+						"required": [
+							"decision",
+							"action",
+							"ok"
+						],
+						"properties": {
+							"decision": {
+								"const": "sent"
+							},
+							"action": {
+								"type": "string"
+							},
+							"ok": {
+								"const": true
+							}
+						}
+					},
+					{
+						"type": "object",
+						"required": [
+							"decision"
+						],
+						"properties": {
+							"decision": {
+								"const": "noop"
+							}
+						}
+					}
+				]
+			},
+			"PressRefused": {
+				"type": "object",
+				"required": [
+					"decision",
+					"code",
+					"reason"
+				],
+				"properties": {
+					"decision": {
+						"const": "refused"
+					},
+					"code": {
+						"enum": [
+							"unavailable",
+							"no_command",
+							"dangerous_action"
+						],
+						"description": "Stable refusal code — FR : code de refus stable"
+					},
+					"reason": {
+						"type": "string",
+						"description": "Human-readable reason in the requested language (lang) — FR : raison lisible dans la langue demandée (lang)"
+					}
+				}
+			},
+			"PressFailed": {
+				"type": "object",
+				"required": [
+					"decision",
+					"action",
+					"ok",
+					"reason"
+				],
+				"properties": {
+					"decision": {
+						"const": "sent"
+					},
+					"action": {
+						"type": "string"
+					},
+					"ok": {
+						"const": false
+					},
+					"reason": {
+						"type": "string"
+					},
+					"message": {
+						"type": "string"
+					}
+				}
+			},
+			"MorseRequest": {
+				"type": "object",
+				"properties": {
+					"text": {
+						"type": "string",
+						"default": "SOS"
+					},
+					"unitMs": {
+						"type": "integer",
+						"minimum": 100,
+						"maximum": 2000,
+						"default": 400
+					},
+					"repeat": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 10,
+						"default": 1
+					}
+				}
+			},
+			"MorseSettings": {
+				"type": "object",
+				"required": [
+					"text",
+					"unitMs",
+					"repeat"
+				],
+				"properties": {
+					"text": {
+						"type": "string"
+					},
+					"unitMs": {
+						"type": "integer"
+					},
+					"repeat": {
+						"type": "integer"
+					}
+				}
+			},
+			"Tile": {
+				"type": "object",
+				"required": [
+					"type",
+					"settings"
+				],
+				"properties": {
+					"type": {
+						"enum": [
+							"actor-action",
+							"actor-display",
+							"ship-toggle",
+							"ship-action",
+							"morse"
+						]
+					},
+					"settings": {
+						"type": "object",
+						"description": "actor-action: {action}; actor-display: {value}; ship-toggle: {function, mode, style}; ship-action: {action, mode}; morse: {text, unitMs, repeat}"
+					},
+					"image": {
+						"type": "string",
+						"description": "SVG data URI — FR : image SVG (data URI)"
+					}
+				}
+			},
+			"Layout": {
+				"type": "object",
+				"required": [
+					"tiles"
+				],
+				"properties": {
+					"tiles": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Tile"
+						}
+					}
+				}
+			},
+			"TileFeedback": {
+				"type": "object",
+				"required": [
+					"feedback"
+				],
+				"properties": {
+					"feedback": {
+						"enum": [
+							"ok",
+							"alert"
+						]
+					},
+					"detail": {
+						"type": "string"
+					}
+				}
+			},
+			"Character": {
+				"type": "object",
+				"required": [
+					"available",
+					"locomotion",
+					"locomotionLabel",
+					"crewRole",
+					"crewRoleLabel",
+					"seat",
+					"seatLabel",
+					"vitals"
+				],
+				"properties": {
+					"available": {
+						"type": "boolean"
+					},
+					"locomotion": {
+						"enum": [
+							"on_foot",
+							"eva",
+							"seated",
+							"unknown"
+						]
+					},
+					"locomotionLabel": {
+						"type": "string"
+					},
+					"crewRole": {
+						"enum": [
+							"pilot",
+							"gunner",
+							"crew",
+							"none"
+						]
+					},
+					"crewRoleLabel": {
+						"type": "string"
+					},
+					"seat": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"vitals": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Vital"
+						}
+					},
+					"seatLabel": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Readable seat (e.g. Co-pilot), else the crew role; null without a seat — FR : siège lisible (ex. Copilote), sinon le rôle ; null sans siège"
+					}
+				}
+			},
+			"Instrument": {
+				"type": "object",
+				"required": [
+					"id",
+					"label",
+					"text",
+					"unit",
+					"level"
+				],
+				"properties": {
+					"id": {
+						"enum": [
+							"shields",
+							"hull",
+							"decoys",
+							"noise",
+							"weapons_ready",
+							"weapon_group",
+							"gimbals",
+							"hydrogen",
+							"quantum",
+							"speed",
+							"vertical_speed",
+							"radar_altitude",
+							"heading",
+							"g_force",
+							"boost"
+						]
+					},
+					"label": {
+						"type": "string"
+					},
+					"text": {
+						"type": "string"
+					},
+					"unit": {
+						"type": "string"
+					},
+					"percent": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 100
+					},
+					"level": {
+						"enum": [
+							"ok",
+							"warn",
+							"bad",
+							"none"
+						]
+					}
+				}
+			},
+			"Annunciator": {
+				"type": "object",
+				"required": [
+					"id",
+					"label",
+					"state",
+					"flashing"
+				],
+				"properties": {
+					"id": {
+						"enum": [
+							"pwr",
+							"wpn",
+							"thr",
+							"shld",
+							"cool",
+							"qdrv",
+							"radr",
+							"prox",
+							"hit",
+							"misl"
+						]
+					},
+					"label": {
+						"type": "string"
+					},
+					"state": {
+						"enum": [
+							"off",
+							"nominal",
+							"minor",
+							"major",
+							"unknown"
+						]
+					},
+					"flashing": {
+						"type": "boolean"
+					}
+				}
+			},
+			"ShipStatus": {
+				"type": "object",
+				"required": [
+					"available",
+					"name",
+					"landed",
+					"masterMode",
+					"masterModeLabel",
+					"instruments",
+					"annunciators",
+					"model",
+					"boostEngaged"
+				],
+				"properties": {
+					"available": {
+						"type": "boolean"
+					},
+					"name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"landed": {
+						"type": [
+							"boolean",
+							"null"
+						]
+					},
+					"masterMode": {
+						"enum": [
+							"nav",
+							"scm",
+							"stealth",
+							null
+						]
+					},
+					"masterModeLabel": {
+						"type": "string"
+					},
+					"instruments": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Instrument"
+						}
+					},
+					"annunciators": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Annunciator"
+						}
+					},
+					"model": {
+						"type": [
+							"object",
+							"null"
+						],
+						"required": [
+							"code",
+							"manufacturer",
+							"manufacturerShort",
+							"name",
+							"type",
+							"typeLabel"
+						],
+						"additionalProperties": false,
+						"description": "Ship model from the game (manufacturer from a built-in list of codes); null outside a ship — FR : modèle du vaisseau d’après le jeu (constructeur d’après une liste de codes intégrée) ; null hors vaisseau",
+						"properties": {
+							"code": {
+								"type": "string"
+							},
+							"manufacturer": {
+								"type": "string"
+							},
+							"manufacturerShort": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"type": {
+								"enum": [
+									"spaceship",
+									"ground",
+									"gravlev",
+									"boat",
+									"unknown"
+								]
+							},
+							"typeLabel": {
+								"type": "string"
+							}
+						}
+					},
+					"boostEngaged": {
+						"type": "boolean",
+						"description": "Boost in use — FR : boost en cours d’utilisation"
+					}
+				}
+			},
+			"ViewItem": {
+				"type": "object",
+				"required": [
+					"id",
+					"kind",
+					"size"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"kind": {
+						"enum": [
+							"vital",
+							"instrument",
+							"annunciators",
+							"ship_info",
+							"character_info",
+							"ship_function",
+							"action",
+							"ship_card"
+						]
+					},
+					"ref": {
+						"type": "string",
+						"description": "vital: a vital id; instrument: shields, hull, decoys, noise, weapons_ready, weapon_group, gimbals, hydrogen, quantum, speed, vertical_speed, radar_altitude, heading, g_force, boost; ship_card: the “My ship” card (no ref); ship_info: name, master_mode, landed; character_info: position, role, seat; ship_function: a ship function id; action: a game action name (dangerous actions refused); none for annunciators — FR : vital : une constante ; instrument : shields, hull, decoys, noise, weapons_ready, weapon_group, gimbals, hydrogen, quantum, speed, vertical_speed, radar_altitude, heading, g_force, boost ; ship_card : l’encart « Mon vaisseau » (sans ref) ; ship_info : name, master_mode, landed ; character_info : position, role, seat ; ship_function : une fonction vaisseau ; action : nom d’action du jeu (actions dangereuses refusées) ; rien pour annunciators"
+					},
+					"size": {
+						"enum": [
+							1,
+							2
+						]
+					}
+				}
+			},
+			"ViewSection": {
+				"type": "object",
+				"required": [
+					"id",
+					"title",
+					"width",
+					"items"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"title": {
+						"type": "string",
+						"maxLength": 40
+					},
+					"width": {
+						"enum": [
+							"half",
+							"full"
+						]
+					},
+					"items": {
+						"type": "array",
+						"maxItems": 40,
+						"items": {
+							"$ref": "#/components/schemas/ViewItem"
+						}
+					}
+				}
+			},
+			"ViewInput": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"type": "string",
+						"maxLength": 24,
+						"description": "Tab name — FR : nom de l’onglet"
+					},
+					"sections": {
+						"type": "array",
+						"maxItems": 20,
+						"items": {
+							"$ref": "#/components/schemas/ViewSection"
+						}
+					}
+				}
+			},
+			"NamedView": {
+				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"sections"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"name": {
+						"type": "string",
+						"maxLength": 24,
+						"description": "Tab name — FR : nom de l’onglet"
+					},
+					"sections": {
+						"type": "array",
+						"maxItems": 20,
+						"items": {
+							"$ref": "#/components/schemas/ViewSection"
+						}
+					}
+				}
+			},
+			"ViewList": {
+				"type": "object",
+				"required": [
+					"views"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"views": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 10,
+						"items": {
+							"$ref": "#/components/schemas/NamedView"
+						}
+					}
+				}
+			},
+			"LanState": {
+				"type": "object",
+				"required": [
+					"enabled",
+					"all",
+					"devices"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"enabled": {
+						"type": "boolean"
+					},
+					"all": {
+						"type": "boolean",
+						"description": "Listening on all interfaces (0.0.0.0) — FR : écoute sur toutes les interfaces (0.0.0.0)"
+					},
+					"url": {
+						"type": "string",
+						"description": "Full link with the token — FR : lien complet avec le jeton"
+					},
+					"network": {
+						"type": "string",
+						"description": "Card used (name) — FR : carte utilisée (nom)"
+					},
+					"networks": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"id",
+								"name"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							}
+						},
+						"description": "Cards to choose from, when several — FR : cartes au choix, s’il y en a plusieurs"
+					},
+					"error": {
+						"enum": [
+							"listen_failed"
+						]
+					},
+					"devices": {
+						"type": "object",
+						"required": [
+							"pc",
+							"others"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"pc": {
+								"type": "boolean"
+							},
+							"others": {
+								"type": "integer",
+								"minimum": 0
+							}
+						}
+					}
+				}
+			},
+			"LanChange": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"enabled": {
+						"type": "boolean"
+					},
+					"all": {
+						"type": "boolean"
+					},
+					"network": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 256
+					}
+				}
+			}
+		}
+	}
+}

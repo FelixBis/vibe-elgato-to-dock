@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark" />
+		<title>SC Telemetry Deck</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<header>
+			<h1 id="title">SC Telemetry Deck</h1>
+			<span id="version" class="version"></span>
+			<span id="status" class="status"><span class="dot"></span><span id="status-text"></span></span>
+			<nav>
+				<button id="auto-open" class="auto-open" type="button"></button>
+				<button id="lan-open" class="lan-open" type="button" hidden></button>
+				<button id="view-lock" class="lock" type="button" hidden></button>
+				<button id="about-open" type="button"></button>
+				<button id="lang" type="button"></button>
+				<a id="api" href="/api/docs" target="_blank" rel="noopener"></a>
+			</nav>
+		</header>
+		<div class="tabs" role="tablist">
+			<button type="button" role="tab" data-tab="grid" id="tab-grid"></button>
+			<button type="button" role="tab" data-tab="character" id="tab-character"></button>
+			<button type="button" role="tab" data-tab="ship" id="tab-ship"></button>
+			<span id="view-tabs" class="view-tabs"></span>
+			<button type="button" id="view-add" class="tab-add" hidden>＋</button>
+			<select id="tab-select" class="tab-select"></select>
+		</div>
+		<main>
+			<p id="message" hidden></p>
+			<p id="notice" class="notice" hidden></p>
+
+			<section id="panel-grid" role="tabpanel">
+				<div id="grid" class="grid"></div>
+			</section>
+
+			<section id="panel-character" role="tabpanel" hidden>
+				<p id="char-head" class="subhead"></p>
+				<h2 id="h-vitals"></h2>
+				<div id="char-vitals" class="cards"></div>
+				<h2 id="h-emotes"></h2>
+				<p id="emotes-hint" class="hint"></p>
+				<div id="char-emotes" class="cards"></div>
+			</section>
+
+			<section id="panel-ship" role="tabpanel" hidden>
+				<div id="ship-card" hidden></div>
+				<p id="ship-head" class="subhead"></p>
+				<h2 id="h-instruments"></h2>
+				<div id="ship-instruments" class="cards"></div>
+				<h2 id="h-lights"></h2>
+				<div id="ship-lights" class="lights"></div>
+				<h2 id="h-functions"></h2>
+				<p id="functions-hint" class="hint"></p>
+				<div id="ship-functions" class="cards functions"></div>
+			</section>
+			<section id="panel-myview" role="tabpanel" hidden>
+				<div id="myview"></div>
+			</section>
+		</main>
+		<dialog id="auto" class="lan" aria-labelledby="auto-title"></dialog>
+		<dialog id="lan" class="lan" aria-label="Tablette / téléphone"></dialog>
+		<dialog id="about" aria-labelledby="about-title">
+			<h2 id="about-title"></h2>
+			<dl id="about-facts"></dl>
+			<ul id="about-notes"></ul>
+			<p id="about-links" class="links"></p>
+			<form method="dialog"><button id="about-close" type="submit"></button></form>
+		</dialog>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

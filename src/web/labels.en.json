@@ -1,0 +1,34 @@
+{
+	"locomotion": { "on_foot": "On foot", "eva": "EVA", "seated": "Seated", "unknown": "—" },
+	"crewRole": { "pilot": "Pilot", "gunner": "Gunner", "crew": "Crew", "none": "—" },
+	"masterMode": { "nav": "NAV", "scm": "SCM", "stealth": "Stealth" },
+	"instruments": {
+		"shields": "Shields",
+		"hull": "Hull",
+		"decoys": "Decoys",
+		"noise": "Noise",
+		"weapons_ready": "Weapons ready",
+		"weapon_group": "Weapon group",
+		"gimbals": "Gimbals",
+		"hydrogen": "Hydrogen",
+		"quantum": "Quantum",
+		"speed": "Speed",
+		"radar_altitude": "Radar altitude",
+		"heading": "Heading",
+		"vertical_speed": "Vertical speed",
+		"g_force": "G-force",
+		"boost": "Boost"
+	},
+	"annunciators": {
+		"pwr": "Power",
+		"wpn": "Weapons",
+		"thr": "Thrusters",
+		"shld": "Shields",
+		"cool": "Cooling",
+		"qdrv": "Quantum",
+		"radr": "Radar",
+		"prox": "Proximity",
+		"hit": "Hit",
+		"misl": "Missile"
+	}
+}
