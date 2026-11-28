@@ -1,0 +1,38 @@
+{
+	"Description": "Control Star Citizen through the game's local telemetry API.",
+	"Category": "Star Citizen",
+	"com.sokren.sc-telemetry.actor-action": {
+		"Name": "Actor Action",
+		"Tooltip": "Triggers a character action or an emote in Star Citizen."
+	},
+	"com.sokren.sc-telemetry.morse-code": {
+		"Name": "Morse Code",
+		"Tooltip": "Flashes the flashlight in Morse code (the flashlight must be off at start)."
+	},
+	"com.sokren.sc-telemetry.actor-display": {
+		"Name": "Actor Display",
+		"Tooltip": "Shows a character vital (oxygen, health, temperature…) with a colored gauge.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Change value"
+			}
+		}
+	},
+	"com.sokren.sc-telemetry.ship-display": {
+		"Name": "Ship Display",
+		"Tooltip": "Shows a ship value: countermeasures, weapons, ship, shields, hull, speed, vertical speed, radar altitude, G-force, boost, hydrogen.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Change value"
+			}
+		}
+	},
+	"com.sokren.sc-telemetry.ship-toggle": {
+		"Name": "Ship Toggle",
+		"Tooltip": "Ship function with live state: landing gear, lights, VTOL, decoupled, G-safe, power…"
+	},
+	"com.sokren.sc-telemetry.ship-action": {
+		"Name": "Ship Action",
+		"Tooltip": "Triggers a ship or seat command (flight ready, ATC, ping, quantum, seat modes…)."
+	}
+}
